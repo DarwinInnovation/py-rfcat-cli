@@ -25,6 +25,9 @@ ARGS=(
     --tx-timeout "$(bashio::config 'tx_timeout')"
     -d "${MANU_DIR}"
 )
+if bashio::var.true "$(bashio::services mqtt 'ssl')"; then
+    ARGS+=(--mqtt-tls)
+fi
 if bashio::config.true 'verbose'; then
     ARGS+=(-v)
 fi

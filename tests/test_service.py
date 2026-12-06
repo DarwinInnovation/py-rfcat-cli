@@ -3,6 +3,7 @@ import json
 import logging
 import socket
 import ssl
+import subprocess
 import threading
 import time
 import unittest
@@ -227,6 +228,13 @@ class ServiceCliTransmitTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "tx CLI failed"):
             transmit_via_cli("neet", "door_unlock", cli_path="/tmp/rfcat-tx-cmd")
+
+    @mock.patch("rfcat_cli.service.subprocess.run")
+    def test_transmit_via_cli_timeout_keeps_child_stderr(self, run_mock):
+        run_mock.side_effect = subprocess.TimeoutExpired("rfcat-tx-cmd", 12, stderr=b"No Dongle Found\n")
+
+        with self.assertRaisesRegex(RuntimeError, "timed out after 12s: No Dongle Found"):
+            transmit_via_cli("neet", "door_unlock", cli_path="/tmp/rfcat-tx-cmd", timeout=12)
 
 
 if __name__ == "__main__":

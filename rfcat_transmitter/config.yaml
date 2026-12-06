@@ -1,5 +1,5 @@
 name: RFCat Transmitter
-version: "0.1.0"
+version: "0.2.0"
 slug: rfcat_transmitter
 description: Send sub-GHz commands from a YARD Stick One / RFCat dongle as Home Assistant buttons
 url: https://github.com/DarwinInnovation/py-rfcat-cli
