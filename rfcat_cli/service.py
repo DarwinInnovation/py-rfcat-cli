@@ -32,6 +32,15 @@ def _looks_like_tls_handshake(raw_requestline):
     return len(raw_requestline) >= 3 and raw_requestline[0] == 0x16 and raw_requestline[1] == 0x03
 
 
+def _tail(output, limit=500):
+    """Last ``limit`` characters of captured subprocess output (bytes or str)."""
+    if not output:
+        return ""
+    if isinstance(output, bytes):
+        output = output.decode("utf-8", errors="replace")
+    return output.strip()[-limit:]
+
+
 def transmit_via_cli(
     manufacturer,
     command,
@@ -52,7 +61,9 @@ def transmit_via_cli(
     except FileNotFoundError as exc:
         raise RuntimeError(f"tx CLI not found: {cli_path}") from exc
     except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"tx CLI timed out after {timeout}s") from exc
+        details = _tail(exc.stderr) or _tail(exc.output)
+        message = f"tx CLI timed out after {timeout}s"
+        raise RuntimeError(f"{message}: {details}" if details else message) from exc
 
     if result.returncode != 0:
         details = (result.stderr or result.stdout or "").strip()

@@ -158,7 +158,8 @@ class Manufacturer:
 
     for cfg_cmd in cfg_cmds:
       cmd = (Command(cfg_cmd))
-      self.commands[cfg_cmd['name']] = cmd
+      # Keyed lower-case: tx.py and the services look commands up case-insensitively.
+      self.commands[str(cfg_cmd['name']).lower()] = cmd
     
   def setup(self, d: RfCat):
     self.radio.setup(d)
@@ -167,7 +168,7 @@ class Manufacturer:
     #logging.debug(d.reprRadioConfig())
 
   def tx_cmd(self, d: RfCat, name: str):
-    cmd = self.commands[name]
+    cmd = self.commands[name.lower()]
 
     for t in range(self.repeat.count):
       logging.debug(f'Sending {cmd.code}')

@@ -31,5 +31,16 @@ class RepeatSettingsTests(unittest.TestCase):
         sleep_mock.assert_called_once_with(0.25)
 
 
+class CommandLookupTests(unittest.TestCase):
+    def test_mixed_case_command_found_case_insensitively(self):
+        rfcat = mock.Mock()
+        manu = Manufacturer({"name": "Fan", "repeat": {"count": 1}, "commands": [{"name": "Light", "code": "abc"}]})
+
+        manu.tx_cmd(rfcat, "light")
+        manu.tx_cmd(rfcat, "LIGHT")
+
+        self.assertEqual(rfcat.RFxmit.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
